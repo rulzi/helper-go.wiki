@@ -1,1040 +1,3584 @@
-# Helper-Go: Complete Usage Examples
+# Helper-Go: Complete Function Reference
 
-**helper-go** is a collection of helper functions for Golang, ported from Laravel, designed to help developers build more efficient and readable Go applications.
-
-## Table of Contents
-
-- [Installation](#installation)
-- [Array Helpers (`arr`)](#array-helpers-arr)
-- [String Helpers (`str`)](#string-helpers-str)
-- [Number Helpers (`number`)](#number-helpers-number)
-- [Real-World Use Cases](#real-world-use-cases)
-- [Best Practices](#best-practices)
-- [Advanced Patterns](#advanced-patterns)
+## Functions
 
 ---
 
-## Installation
+## Array Helper Functions
 
-```bash
-go get github.com/rulzi/helper-go
+### Accessible
+
+Menentukan apakah nilai yang diberikan dapat diakses sebagai array.
+
+**Signature:**
+```go
+func Accessible(value interface{}) bool
 ```
 
-Import packages as needed:
+**Parameters:**
+- `value`: Nilai yang akan dicek
 
+**Returns:**
+- `bool`: true jika dapat diakses sebagai array, false jika tidak
+
+**Example:**
 ```go
-import (
-    "github.com/rulzi/helper-go/arr"
-    "github.com/rulzi/helper-go/str"
-    "github.com/rulul/helper-go/number"
-)
+slice := []int{1, 2, 3}
+fmt.Println(arr.Accessible(slice)) // Output: true
+
+mapData := map[string]interface{}{"key": "value"}
+fmt.Println(arr.Accessible(mapData)) // Output: true
+
+fmt.Println(arr.Accessible(nil)) // Output: false
 ```
 
 ---
 
-## Array Helpers (`arr`)
+### Add
 
-### Basic Array Operations
+Menambahkan elemen ke array menggunakan dot notation jika belum ada.
 
-#### 1. Access & Manipulation with Dot Notation
-
+**Signature:**
 ```go
-// Get nested data from map using dot notation
-userData := map[string]interface{}{
-    "user": map[string]interface{}{
-        "profile": map[string]interface{}{
-            "name": "John Doe",
-            "email": "john@example.com",
-        },
-        "settings": map[string]interface{}{
-            "theme": "dark",
-            "notifications": true,
-        },
-    },
-}
-
-// Get with default value
-name := arr.Get(userData, "user.profile.name", "Unknown User")
-fmt.Println(name) // John Doe
-
-// Set value using dot notation
-arr.Set(userData, "user.profile.phone", "+1234567890")
-
-// Check if key exists
-hasEmail := arr.HasOne(userData, "user.profile.email")
-fmt.Println(hasEmail) // true
+func Add(array map[string]interface{}, key string, value interface{}) map[string]interface{}
 ```
 
-#### 2. Filtering & Searching
+**Parameters:**
+- `array`: Map target
+- `key`: Kunci dengan dot notation
+- `value`: Nilai yang akan ditambahkan
 
+**Returns:**
+- `map[string]interface{}`: Map yang sudah dimodifikasi
+
+**Example:**
 ```go
-// Filter even numbers
-numbers := []interface{}{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
-evens := arr.Where(numbers, func(n interface{}) bool {
-    return n.(int)%2 == 0
-})
-fmt.Println(evens) // [2 4 6 8 10]
+data := map[string]interface{}{"user": map[string]interface{}{"name": "John"}}
+arr.Add(data, "user.age", 30)
+fmt.Println(data) // Output: user.age ditambahkan sebagai 30
 
-// Find first element that meets condition
-firstEven := arr.First(numbers, func(n interface{}) bool {
-    return n.(int)%2 == 0
-}, nil)
-fmt.Println(firstEven) // 2
-
-// Find last element
-lastEven := arr.Last(numbers, func(n interface{}) bool {
-    return n.(int)%2 == 0
-}, nil)
-fmt.Println(lastEven) // 10
+arr.Add(data, "user.name", "Jane") // Tidak akan overwrite yang sudah ada
+fmt.Println(data) // Output: user.name tetap "John"
 ```
 
-#### 3. Transformation & Mapping
+---
 
+### Collapse
+
+Menghancurkan array of arrays menjadi satu array.
+
+**Signature:**
 ```go
-// Transform each element
-numbers := []interface{}{1, 2, 3, 4, 5}
-squared := arr.Map(numbers, func(n interface{}) interface{} {
-    return n.(int) * n.(int)
-})
-fmt.Println(squared) // [1 4 9 16 25]
-
-// Extract data from array of structs
-users := []interface{}{
-    map[string]interface{}{"id": 1, "name": "Alice", "age": 25},
-    map[string]interface{}{"id": 2, "name": "Bob", "age": 30},
-    map[string]interface{}{"id": 3, "name": "Charlie", "age": 35},
-}
-
-names := arr.Pluck(users, "name", "id")
-fmt.Println(names) // map[1:Alice 2:Bob 3:Charlie]
-
-// Map with keys
-usersById := arr.KeyBy(users, func(u interface{}) interface{} {
-    return u.(map[string]interface{})["id"]
-})
+func Collapse(arrays interface{}) []interface{}
 ```
 
-#### 4. Sorting & Shuffling
+**Parameters:**
+- `arrays`: Array multidimensi
 
+**Returns:**
+- `[]interface{}`: Array yang sudah dihancurkan
+
+**Example:**
 ```go
-// Sort ascending
-numbers := []interface{}{5, 2, 8, 1, 9}
-sorted := arr.Sort(numbers, func(a, b interface{}) bool {
-    return a.(int) < b.(int)
-})
-fmt.Println(sorted) // [1 2 5 8 9]
-
-// Sort descending
-sortedDesc := arr.Sort(numbers, func(a, b interface{}) bool {
-    return a.(int) > b.(int)
-})
-fmt.Println(sortedDesc) // [9 8 5 2 1]
-
-// Shuffle array
-shuffled := arr.Shuffle(numbers)
-fmt.Println(shuffled) // random order
-```
-
-#### 5. Array Operations
-
-```go
-// Flatten multi-dimensional array
 nested := []interface{}{
     []interface{}{1, 2},
     []interface{}{3, 4},
     []interface{}{5, 6},
 }
-flattened := arr.Flatten(nested, -1)
-fmt.Println(flattened) // [1 2 3 4 5 6]
+result := arr.Collapse(nested)
+fmt.Println(result) // Output: [1 2 3 4 5 6]
+```
 
-// Take random elements
-numbers := []interface{}{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
-randomThree, _ := arr.Random(numbers, 3, false)
-fmt.Println(randomThree) // [3 random elements]
+---
 
-// Cross join two arrays
+### CrossJoin
+
+Melakukan cross join pada array, mengembalikan semua kemungkinan permutasi.
+
+**Signature:**
+```go
+func CrossJoin(arrays ...[]interface{}) [][]interface{}
+```
+
+**Parameters:**
+- `arrays`: Array-array yang akan di-cross join
+
+**Returns:**
+- `[][]interface{}`: Array hasil cross join
+
+**Example:**
+```go
 arr1 := []interface{}{"a", "b"}
 arr2 := []interface{}{1, 2}
-crossJoined := arr.CrossJoin(arr1, arr2)
-fmt.Println(crossJoined) // [[a 1] [a 2] [b 1] [b 2]]
+result := arr.CrossJoin(arr1, arr2)
+fmt.Println(result) // Output: [[a 1] [a 2] [b 1] [b 2]]
 ```
 
-#### 6. Map-Specific Operations
+---
 
+### Divide
+
+Membagi array menjadi dua array: kunci dan nilai.
+
+**Signature:**
 ```go
-// Select only specific fields
-userData := map[string]interface{}{
+func Divide(array map[string]interface{}) ([]string, []interface{})
+```
+
+**Parameters:**
+- `array`: Map yang akan dibagi
+
+**Returns:**
+- `([]string, []interface{})`: Tuple berisi kunci dan nilai
+
+**Example:**
+```go
+data := map[string]interface{}{
     "name": "John",
-    "email": "john@example.com",
     "age": 30,
-    "role": "admin",
-    "active": true,
+    "city": "NYC",
 }
-
-// Only get name and email
-selected := arr.Only(userData, []string{"name", "email"})
-fmt.Println(selected) // map[email:john@example.com name:John]
-
-// Except - get all except specific fields
-publicData := arr.Except(userData, []string{"role", "active"})
-fmt.Println(publicData) // map[email:john@example.com name:John age:30]
-
-// Dot notation for nested maps
-flat := arr.Dot(userData)
-fmt.Println(flat) // map[email:john@example.com name:John age:30 role:admin active:true]
+keys, values := arr.Divide(data)
+fmt.Println(keys)   // Output: [name age city]
+fmt.Println(values)  // Output: [John 30 NYC]
 ```
 
 ---
 
-## String Helpers (`str`)
+### Dot
 
-### Case Conversion
+Memflatten array asosiatif multidimensi dengan titik.
 
+**Signature:**
 ```go
-// CamelCase
-camel := str.Camel("hello_world_test")
-fmt.Println(camel) // helloWorldTest
-
-// snake_case
-snake := str.Snake("HelloWorld", "_")
-fmt.Println(snake) // hello_world
-
-// kebab-case
-kebab := str.Kebab("Hello World Test")
-fmt.Println(kebab) // hello-world-test
-
-// StudlyCase
-studly := str.Studly("hello_world")
-fmt.Println(studly) // HelloWorld
-
-// PascalCase
-pascal := str.Pascal("hello_world")
-fmt.Println(pascal) // HelloWorld
+func Dot(array map[string]interface{}, prepend string) map[string]interface{}
 ```
 
-### String Manipulation
+**Parameters:**
+- `array`: Map multidimensi
+- ` prepend`: Prefiks untuk kunci (opsional)
 
+**Returns:**
+- `map[string]interface{}`: Map yang sudah diflatten
+
+**Example:**
 ```go
-// Extract substrings
-text := "Hello World, welcome to Go!"
-after := str.After(text, ",")
-fmt.Println(after) // " welcome to Go!"
-
-before := str.Before(text, ",")
-fmt.Println(before) // "Hello World"
-
-between := str.Between("Hello [World] Test", "[", "]")
-fmt.Println(between) // "World"
-
-// Replace
-replaced := str.Replace("Hello World", "World", "Gopher", true)
-fmt.Println(replaced) // "Hello Gopher"
-
-replacedFirst := str.ReplaceFirst("Hello Hello", "Hello", "Hi")
-fmt.Println(replacedFirst) // "Hi Hello"
-
-replacedLast := str.ReplaceLast("Hello Hello", "Hello", "Hi")
-fmt.Println(replacedLast) // "Hello Hi"
-
-// Reverse
-reversed := str.Reverse("Hello")
-fmt.Println(reversed) // "olleH"
-
-// Repeat
-repeated := str.Repeat("Go ", 3)
-fmt.Println(repeated) // "Go Go Go "
+data := map[string]interface{}{
+    "user": map[string]interface{}{
+        "name": "John",
+        "address": map[string]interface{}{
+            "city": "NYC",
+            "zip": "10001",
+        },
+    },
+}
+result := arr.Dot(data, "")
+fmt.Println(result) // Output: map[user.name:John user.address.city:NYC user.address.zip:10001]
 ```
 
-### Validation & Checking
+---
 
+### Undot
+
+Mengkonversi array dot notation yang sudah diflatten menjadi array yang diperluas.
+
+**Signature:**
 ```go
-// String contains
-contains := str.Contains("Hello World", []string{"World", "Test"}, false)
-fmt.Println(contains) // true
-
-// Starts with
-startsWith := str.StartsWith("Hello World", []string{"Hello", "Hi"})
-fmt.Println(startsWith) // true
-
-// Ends with
-endsWith := str.EndsWith("Hello World", []string{"World", "Test"})
-fmt.Println(endsWith) // true
-
-// Validation
-isUrl := str.IsUrl("https://example.com", []string{"http", "https"})
-fmt.Println(isUrl) // true
-
-isUuid := str.IsUuid("550e8400-e29b-41d4-a716-446655440000")
-fmt.Println(isUuid) // true
-
-isJson := str.IsJson(`{"name":"John","age":30}`)
-fmt.Println(isJson) // true
+func Undot(array map[string]interface{}) map[string]interface{}
 ```
 
-### Formatting & Truncation
+**Parameters:**
+- `array`: Map dengan dot notation
 
+**Returns:**
+- `map[string]interface{}`: Map yang sudah diperluas
+
+**Example:**
 ```go
-// Limit characters
-longText := "This is a very long text that needs to be truncated"
-limited := str.Limit(longText, 20, "...", false)
-fmt.Println(limited) // "This is a very long..."
+flat := map[string]interface{}{
+    "user.name": "John",
+    "user.age": 30,
+    "user.address.city": "NYC",
+}
+result := arr.Undot(flat)
+fmt.Println(result) // Output: Struktur nested yang diperluas
+```
 
-// Limit words
+---
+
+### Except
+
+Mengambil semua item array kecuali kunci yang ditentukan.
+
+**Signature:**
+```go
+func Except(array map[string]interface{}, keys []string) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Map sumber
+- `keys`: Kunci-kunci yang akan dikecualikan
+
+**Returns:**
+- `map[string]interface{}`: Map tanpa kunci yang dikecualikan
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "name": "John",
+    "age": 30,
+    "email": "john@example.com",
+    "password": "secret",
+}
+result := arr.Except(data, []string{"password", "email"})
+fmt.Println(result) // Output: map[name:John age:30]
+```
+
+---
+
+### Exists
+
+Memeriksa apakah kunci ada dalam array.
+
+**Signature:**
+```go
+func Exists(array map[string]interface{}, key string) bool
+```
+
+**Parameters:**
+- `array`: Map yang akan dicek
+- `key`: Kunci yang dicari
+
+**Returns:**
+- `bool`: true jika kunci ada, false jika tidak
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "name": "John",
+    "age": 30,
+}
+fmt.Println(arr.Exists(data, "name"))  // Output: true
+fmt.Println(arr.Exists(data, "email")) // Output: false
+```
+
+---
+
+### First
+
+Mengembalikan elemen pertama yang memenuhi kondisi.
+
+**Signature:**
+```go
+func First(array interface{}, callback func(interface{}) bool, defaultValue interface{}) interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `callback`: Fungsi kondisi (opsional, bisa nil)
+- `defaultValue`: Nilai default jika tidak ditemukan
+
+**Returns:**
+- `interface{}`: Elemen pertama yang ditemukan atau nilai default
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5}
+result := arr.First(numbers, func(n interface{}) bool {
+    return n.(int) > 3
+}, nil)
+fmt.Println(result) // Output: 4
+
+// Tanpa kondisi
+result2 := arr.First(numbers, nil, "default")
+fmt.Println(result2) // Output: 1
+```
+
+---
+
+### Last
+
+Mengembalikan elemen terakhir yang memenuhi kondisi.
+
+**Signature:**
+```go
+func Last(array interface{}, callback func(interface{}) bool, defaultValue interface{}) interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `callback`: Fungsi kondisi (opsional, bisa nil)
+- `defaultValue`: Nilai default jika tidak ditemukan
+
+**Returns:**
+- `interface{}`: Elemen terakhir yang ditemukan atau nilai default
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5}
+result := arr.Last(numbers, func(n interface{}) bool {
+    return n.(int) < 4
+}, nil)
+fmt.Println(result) // Output: 3
+```
+
+---
+
+### Take
+
+Mengambil item pertama atau terakhir dari array.
+
+**Signature:**
+```go
+func Take(array []interface{}, limit int) []interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `limit`: Jumlah item yang diambil (negatif untuk mengambil dari belakang)
+
+**Returns:**
+- `[]interface{}`: Array hasil
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5}
+result := arr.Take(numbers, 3)
+fmt.Println(result) // Output: [1 2 3]
+
+result2 := arr.Take(numbers, -2) // 2 terakhir
+fmt.Println(result2) // Output: [4 5]
+```
+
+---
+
+### Flatten
+
+Memperflat array multidimensi.
+
+**Signature:**
+```go
+func Flatten(array interface{}, depth int) []interface{}
+```
+
+**Parameters:**
+- `array`: Array multidimensi
+- `depth`: Kedalaman flatten (-1 untuk unlimited)
+
+**Returns:**
+- `[]interface{}`: Array yang sudah diperflat
+
+**Example:**
+```go
+nested := []interface{}{
+    []interface{}{1, 2},
+    []interface{}{3, 4},
+    5,
+}
+result := arr.Flatten(nested, -1)
+fmt.Println(result) // Output: [1 2 3 4 5]
+```
+
+---
+
+### Forget
+
+Menghapus item array menggunakan dot notation.
+
+**Signature:**
+```go
+func Forget(array map[string]interface{}, keys []string)
+```
+
+**Parameters:**
+- `array`: Map target
+- `keys`: Kunci-kunci yang akan dihapus
+
+**Returns:**
+- `void`: Tidak ada nilai retorno
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "user": map[string]interface{}{
+        "name": "John",
+        "age": 30,
+    },
+}
+arr.Forget(data, []string{"user.age"})
+fmt.Println(data) // Output: user.age dihapus
+```
+
+---
+
+### Get
+
+Mengambil item menggunakan dot notation.
+
+**Signature:**
+```go
+func Get(array map[string]interface{}, key string, defaultValue interface{}) interface{}
+```
+
+**Parameters:**
+- `array`: Map sumber
+- `key`: Kunci dengan dot notation
+- `defaultValue`: Nilai default jika kunci tidak ditemukan
+
+**Returns:**
+- `interface{}`: Nilai yang ditemukan atau nilai default
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "user": map[string]interface{}{
+        "name": "John",
+        "age": 30,
+    },
+}
+name := arr.Get(data, "user.name", "Unknown")
+fmt.Println(name) // Output: John
+
+age := arr.Get(data, "user.age", 0)
+fmt.Println(age) // Output: 30
+```
+
+---
+
+### Has
+
+Memeriksa apakah semua item ada menggunakan dot notation.
+
+**Signature:**
+```go
+func Has(array map[string]interface{}, keys []string) bool
+```
+
+**Parameters:**
+- `array`: Map sumber
+- `keys`: Kunci-kunci yang akan dicek
+
+**Returns:**
+- `bool`: true jika semua kunci ada, false jika tidak
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "user": map[string]interface{}{
+        "name": "John",
+        "age": 30,
+    },
+}
+result := arr.Has(data, []string{"user.name", "user.age"})
+fmt.Println(result) // Output: true
+
+result2 := arr.Has(data, []string{"user.name", "user.email"})
+fmt.Println(result2) // Output: false
+```
+
+---
+
+### HasOne
+
+Memeriksa apakah satu kunci ada menggunakan dot notation.
+
+**Signature:**
+```go
+func HasOne(array map[string]interface{}, key string) bool
+```
+
+**Parameters:**
+- `array`: Map sumber
+- `key`: Kunci yang akan dicek
+
+**Returns:**
+- `bool`: true jika kunci ada, false jika tidak
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "user": map[string]interface{}{
+        "name": "John",
+    },
+}
+fmt.Println(arr.HasOne(data, "user.name")) // Output: true
+fmt.Println(arr.HasOne(data, "user.email")) // Output: false
+```
+
+---
+
+### HasAny
+
+Memeriksa apakah ada kunci yang exist menggunakan dot notation.
+
+**Signature:**
+```go
+func HasAny(array map[string]interface{}, keys []string) bool
+```
+
+**Parameters:**
+- `array`: Map sumber
+- `keys`: Kunci-kunci yang akan dicek
+
+**Returns:**
+- `bool`: true jika ada kunci yang ada, false jika tidak ada
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "user": map[string]interface{}{
+        "name": "John",
+    },
+}
+fmt.Println(arr.HasAny(data, []string{"user.name", "user.email"})) // Output: true
+fmt.Println(arr.HasAny(data, []string{"user.email", "user.phone"})) // Output: false
+```
+
+---
+
+### IsAssoc
+
+Menentukan apakah array adalah asosiatif.
+
+**Signature:**
+```go
+func IsAssoc(array interface{}) bool
+```
+
+**Parameters:**
+- `array`: Array yang akan dicek
+
+**Returns:**
+- `bool`: true jika asosiatif, false jika tidak
+
+**Example:**
+```go
+mapData := map[string]interface{}{"key": "value"}
+slice := []interface{}{1, 2, 3}
+fmt.Println(arr.IsAssoc(mapData)) // Output: true
+fmt.Println(arr.IsAssoc(slice))  // Output: false
+```
+
+---
+
+### IsList
+
+Menentukan apakah array adalah list.
+
+**Signature:**
+```go
+func IsList(array interface{}) bool
+```
+
+**Parameters:**
+- `array`: Array yang akan dicek
+
+**Returns:**
+- `bool`: true jika list, false jika tidak
+
+**Example:**
+```go
+slice := []interface{}{1, 2, 3}
+mapData := map[string]interface{}{"key": "value"}
+fmt.Println(arr.IsList(slice))  // Output: true
+fmt.Println(arr.IsList(mapData)) // Output: false
+```
+
+---
+
+### Join
+
+Menggabungkan item array dengan string.
+
+**Signature:**
+```go
+func Join(array []string, glue, finalGlue string) string
+```
+
+**Parameters:**
+- `array`: Array string
+- `glue`: Pemisah antar item
+- `finalGlue`: Pemisah untuk item terakhir
+
+**Returns:**
+- `string`: String hasil penggabungan
+
+**Example:**
+```go
+items := []string{"apple", "banana", "cherry"}
+result := arr.Join(items, ", ", " and ")
+fmt.Println(result) // Output: "apple, banana and cherry"
+```
+
+---
+
+### KeyBy
+
+Membuat array dikunci oleh field atau callback.
+
+**Signature:**
+```go
+func KeyBy(array []interface{}, keyBy interface{}) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `keyBy`: Field name atau fungsi callback
+
+**Returns:**
+- `map[string]interface{}`: Map hasil keying
+
+**Example:**
+```go
+users := []interface{}{
+    map[string]interface{}{"id": 1, "name": "John"},
+    map[string]interface{}{"id": 2, "name": "Jane"},
+}
+result := arr.KeyBy(users, "id")
+fmt.Println(result) // Output: map[1:{id:1 name:John} 2:{id:2 name:Jane}]
+```
+
+---
+
+### PrependKeysWith
+
+Menambahkan prefiks ke nama kunci array asosiatif.
+
+**Signature:**
+```go
+func PrependKeysWith(array map[string]interface{}, prependWith string) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Map sumber
+- `prependWith`: String prefiks
+
+**Returns:**
+- `map[string]interface{}`: Map dengan kunci yang sudah ditambah prefiks
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "name": "John",
+    "age": 30,
+}
+result := arr.PrependKeysWith(data, "user_")
+fmt.Println(result) // Output: map[user_name:John user_age:30]
+```
+
+---
+
+### Only
+
+Mengambil subset item dari array.
+
+**Signature:**
+```go
+func Only(array map[string]interface{}, keys []string) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Map sumber
+- `keys`: Kunci-kunci yang akan diambil
+
+**Returns:**
+- `map[string]interface{}`: Map dengan kunci yang dipilih
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "name": "John",
+    "age": 30,
+    "email": "john@example.com",
+}
+result := arr.Only(data, []string{"name", "email"})
+fmt.Println(result) // Output: map[name:John email:john@example.com]
+```
+
+---
+
+### Select
+
+Memilih nilai dari array of maps.
+
+**Signature:**
+```go
+func Select(array []interface{}, keys []string) []map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Array maps
+- `keys`: Kunci-kunci yang akan dipilih
+
+**Returns:**
+- `[]map[string]interface{}`: Array maps dengan kunci yang dipilih
+
+**Example:**
+```go
+users := []interface{}{
+    map[string]interface{}{"name": "John", "age": 30, "city": "NYC"},
+    map[string]interface{}{"name": "Jane", "age": 25, "city": "LA"},
+}
+result := arr.Select(users, []string{"name", "age"})
+fmt.Println(result) // Output: Array of maps dengan hanya name dan age
+```
+
+---
+
+### Pluck
+
+Mengambil nilai dari array.
+
+**Signature:**
+```go
+func Pluck(array []interface{}, value string, key string) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Array maps
+- `value`: Field yang akan diambil
+- `key`: Field untuk kunci (opsional)
+
+**Returns:**
+- `map[string]interface{}`: Map hasil pluck
+
+**Example:**
+```go
+users := []interface{}{
+    map[string]interface{}{"id": 1, "name": "John", "age": 30},
+    map[string]interface{}{"id": 2, "name": "Jane", "age": 25},
+}
+result := arr.Pluck(users, "name", "id")
+fmt.Println(result) // Output: map[1:John 2:Jane]
+```
+
+---
+
+### Map
+
+Menjalankan map pada setiap item array.
+
+**Signature:**
+```go
+func Map(array []interface{}, callback func(interface{}) interface{}) []interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `callback`: Fungsi transformasi
+
+**Returns:**
+- `[]interface{}`: Array hasil transformasi
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5}
+result := arr.Map(numbers, func(n interface{}) interface{} {
+    return n.(int) * 2
+})
+fmt.Println(result) // Output: [2 4 6 8 10]
+```
+
+---
+
+### MapWithKeys
+
+Menjalankan map asosiatif pada setiap item.
+
+**Signature:**
+```go
+func MapWithKeys(array []interface{}, callback func(interface{}) map[string]interface{}) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `callback`: Fungsi yang mengembalikan map
+
+**Returns:**
+- `map[string]interface{}`: Map hasil
+
+**Example:**
+```go
+users := []interface{}{
+    map[string]interface{}{"id": 1, "name": "John"},
+    map[string]interface{}{"id": 2, "name": "Jane"},
+}
+result := arr.MapWithKeys(users, func(u interface{}) map[string]interface{} {
+    user := u.(map[string]interface{})
+    return map[string]interface{}{
+        user["name"].(string): user["id"],
+    }
+})
+fmt.Println(result) // Output: map[John:1 Jane:2]
+```
+
+---
+
+### MapSpread
+
+Menjalankan map pada chunk nested.
+
+**Signature:**
+```go
+func MapSpread(array [][]interface{}, callback func(...interface{}) interface{}) []interface{}
+```
+
+**Parameters:**
+- `array`: Array of arrays
+- `callback`: Fungsi yang menerima multiple args
+
+**Returns:**
+- `[]interface{}`: Array hasil
+
+**Example:**
+```go
+chunks := [][]interface{}{
+    {"a", 1},
+    {"b", 2},
+}
+result := arr.MapSpread(chunks, func(key interface{}, value interface{}) interface{} {
+    return fmt.Sprintf("%s-%d", key, value)
+})
+fmt.Println(result) // Output: [a-1 b-2]
+```
+
+---
+
+### Prepend
+
+Menambahkan item di awal array.
+
+**Signature:**
+```go
+func Prepend(array []interface{}, value interface{}, key ...string) []interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `value`: Nilai yang akan ditambahkan
+- `key`: Parameter opsional (tidak digunakan)
+
+**Returns:**
+- `[]interface{}`: Array hasil
+
+**Example:**
+```go
+numbers := []interface{}{2, 3, 4}
+result := arr.Prepend(numbers, 1)
+fmt.Println(result) // Output: [1 2 3 4]
+```
+
+---
+
+### Pull
+
+Mengambil nilai dan menghapusnya dari array.
+
+**Signature:**
+```go
+func Pull(array map[string]interface{}, key string, defaultValue interface{}) interface{}
+```
+
+**Parameters:**
+- `array`: Map sumber
+- `key`: Kunci yang akan diambil dan dihapus
+- `defaultValue`: Nilai default jika kunci tidak ditemukan
+
+**Returns:**
+- `interface{}`: Nilai yang diambil
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "name": "John",
+    "age": 30,
+}
+value := arr.Pull(data, "age", 0)
+fmt.Println(value) // Output: 30
+fmt.Println(data)  // Output: map[name:John] (age dihapus)
+```
+
+---
+
+### Query
+
+Mengkonversi array menjadi query string.
+
+**Signature:**
+```go
+func Query(array map[string]interface{}) string
+```
+
+**Parameters:**
+- `array`: Map yang akan dikonversi
+
+**Returns:**
+- `string`: Query string
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "name": "John",
+    "age": 30,
+    "city": "NYC",
+}
+result := arr.Query(data)
+fmt.Println(result) // Output: "age=30&city=NYC&name=John"
+```
+
+---
+
+### Random
+
+Mengambil nilai random dari array.
+
+**Signature:**
+```go
+func Random(array []interface{}, number int, preserveKeys bool) (interface{}, error)
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `number`: Jumlah item yang diambil
+- `preserveKeys`: Apakah mempertahankan kunci
+
+**Returns:**
+- `interface{}`: Hasil random (array atau single value)
+- `error`: Error jika terjadi
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5}
+result, _ := arr.Random(numbers, 3, false)
+fmt.Println(result) // Output: 3 angka random
+
+result2, _ := arr.Random(numbers, 1, false)
+fmt.Println(result2) // Output: 1 angka random
+```
+
+---
+
+### Set
+
+Mengatur item array menggunakan dot notation.
+
+**Signature:**
+```go
+func Set(array map[string]interface{}, key string, value interface{}) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Map target
+- `key`: Kunci dengan dot notation
+- `value`: Nilai yang akan diatur
+
+**Returns:**
+- `map[string]interface{}`: Map yang sudah dimodifikasi
+
+**Example:**
+```go
+data := map[string]interface{}{}
+arr.Set(data, "user.name", "John")
+arr.Set(data, "user.age", 30)
+fmt.Println(data) // Output: map[user:map[age:30 name:John]]
+```
+
+---
+
+### Shuffle
+
+Mengacak array.
+
+**Signature:**
+```go
+func Shuffle(array []interface{}) []interface{}
+```
+
+**Parameters:**
+- `array`: Array yang akan diacak
+
+**Returns:**
+- `[]interface{}`: Array hasil
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5}
+result := arr.Shuffle(numbers)
+fmt.Println(result) // Output: Urutan random dari numbers
+```
+
+---
+
+### Sort
+
+Mengurutkan array menggunakan callback.
+
+**Signature:**
+```go
+func Sort(array []interface{}, callback func(interface{}, interface{}) bool) []interface{}
+```
+
+**Parameters:**
+- `array`: Array yang akan diurutkan
+- `callback`: Fungsi perbandingan
+
+**Returns:**
+- `[]interface{}`: Array hasil
+
+**Example:**
+```go
+numbers := []interface{}{5, 2, 8, 1, 9}
+result := arr.Sort(numbers, func(a, b interface{}) bool {
+    return a.(int) < b.(int) // ascending
+})
+fmt.Println(result) // Output: [1 2 5 8 9]
+```
+
+---
+
+### SortDesc
+
+Mengurutkan array secara descending.
+
+**Signature:**
+```go
+func SortDesc(array []interface{}, callback func(interface{}, interface{}) bool) []interface{}
+```
+
+**Parameters:**
+- `array`: Array yang akan diurutkan
+- `callback`: Fungsi perbandingan
+
+**Returns:**
+- `[]interface{}`: Array hasil
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5}
+result := arr.SortDesc(numbers, func(a, b interface{}) bool {
+    return a.(int) < b.(int)
+})
+fmt.Println(result) // Output: [5 4 3 2 1]
+```
+
+---
+
+### SortRecursive
+
+Mengurutkan array secara rekursif.
+
+**Signature:**
+```go
+func SortRecursive(array map[string]interface{}, descending bool) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Map yang akan diurutkan
+- `descending`: Apakah mengurutkan descending
+
+**Returns:**
+- `map[string]interface{}`: Map hasil
+
+**Example:**
+```go
+data := map[string]interface{}{
+    "c": map[string]interface{}{
+        "b": 2,
+        "a": 1,
+    },
+    "d": 3,
+    "a": 1,
+}
+result := arr.SortRecursive(data, false)
+fmt.Println(result) // Output: Array yang diurutkan secara rekursif
+```
+
+---
+
+### SortRecursiveDesc
+
+Mengurutkan secara rekursif descending.
+
+**Signature:**
+```go
+func SortRecursiveDesc(array map[string]interface{}) map[string]interface{}
+```
+
+**Parameters:**
+- `array`: Map yang akan diurutkan
+
+**Returns:**
+- `map[string]interface{}`: Map hasil
+
+**Example:**
+```go
+result := arr.SortRecursiveDesc(data)
+fmt.Println(result) // Output: Array yang diurutkan secara rekursif descending
+```
+
+---
+
+### ToCssClasses
+
+Mengkompilasi kelas menjadi daftar CSS class.
+
+**Signature:**
+```go
+func ToCssClasses(array map[string]interface{}) string
+```
+
+**Parameters:**
+- `array`: Map dengan class dan constraint
+
+**Returns:**
+- `string`: String CSS class
+
+**Example:**
+```go
+classes := map[string]interface{}{
+    "btn": true,
+    "btn-primary": true,
+    "btn-disabled": false,
+}
+result := arr.ToCssClasses(classes)
+fmt.Println(result) // Output: "btn btn-primary"
+```
+
+---
+
+### ToCssStyles
+
+Mengkompilasi style menjadi daftar CSS style.
+
+**Signature:**
+```go
+func ToCssStyles(array map[string]interface{}) string
+```
+
+**Parameters:**
+- `array`: Map dengan style dan constraint
+
+**Returns:**
+- `string`: String CSS style
+
+**Example:**
+```go
+styles := map[string]interface{}{
+    "color": "red",
+    "font-size": "14px",
+    "display": "",
+}
+result := arr.ToCssStyles(styles)
+fmt.Println(result) // Output: "color:red;font-size:14px;"
+```
+
+---
+
+### Where
+
+Memfilter array menggunakan callback.
+
+**Signature:**
+```go
+func Where(array []interface{}, callback func(interface{}) bool) []interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `callback`: Fungsi kondisi
+
+**Returns:**
+- `[]interface{}`: Array hasil filter
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5, 6}
+result := arr.Where(numbers, func(n interface{}) bool {
+    return n.(int)%2 == 0
+})
+fmt.Println(result) // Output: [2 4 6]
+```
+
+---
+
+### Reject
+
+Memfilter array menggunakan negasi callback.
+
+**Signature:**
+```go
+func Reject(array []interface{}, callback func(interface{}) bool) []interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+- `callback`: Fungsi kondisi
+
+**Returns:**
+- `[]interface{}`: Array hasil
+
+**Example:**
+```go
+numbers := []interface{}{1, 2, 3, 4, 5}
+result := arr.Reject(numbers, func(n interface{}) bool {
+    return n.(int) > 3
+})
+fmt.Println(result) // Output: [1 2 3]
+```
+
+---
+
+### WhereNotNull
+
+Memfilter item dimana nilai tidak null.
+
+**Signature:**
+```go
+func WhereNotNull(array []interface{}) []interface{}
+```
+
+**Parameters:**
+- `array`: Array sumber
+
+**Returns:**
+- `[]interface{}`: Array tanpa nilai null
+
+**Example:**
+```go
+numbers := []interface{}{1, nil, 3, nil, 5}
+result := arr.WhereNotNull(numbers)
+fmt.Println(result) // Output: [1 3 5]
+```
+
+---
+
+### Wrap
+
+Membungkus nilai dalam array jika belum array.
+
+**Signature:**
+```go
+func Wrap(value interface{}) []interface{}
+```
+
+**Parameters:**
+- `value`: Nilai yang akan dibungkus
+
+**Returns:**
+- `[]interface{}`: Array hasil
+
+**Example:**
+```go
+single := 5
+array := []interface{}{1, 2, 3}
+result1 := arr.Wrap(single)
+fmt.Println(result1) // Output: [5]
+
+result2 := arr.Wrap(array)
+fmt.Println(result2) // Output: [1 2 3]
+```
+
+---
+
+## String Helper Functions
+
+### After
+
+Mengembalikan sisa string setelah pertama kali muncul.
+
+**Signature:**
+```go
+func After(subject, search string) string
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `search`: String yang dicari
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World, Go!"
+result := str.After(text, ",")
+fmt.Println(result) // Output: " Go!"
+```
+
+---
+
+### AfterLast
+
+Mengembalikan sisa string setelah terakhir kali muncul.
+
+**Signature:**
+```go
+func AfterLast(subject, search string) string
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `search`: String yang dicari
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World, Hello Go"
+result := str.AfterLast(text, "Hello")
+fmt.Println(result) // Output: " Go"
+```
+
+---
+
+### Before
+
+Mengembalikan bagian sebelum pertama kali muncul.
+
+**Signature:**
+```go
+func Before(subject, search string) string
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `search`: String yang dicari
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World, Go!"
+result := str.Before(text, ",")
+fmt.Println(result) // Output: "Hello World"
+```
+
+---
+
+### BeforeLast
+
+Mengembalikan bagian sebelum terakhir kali muncul.
+
+**Signature:**
+```go
+func BeforeLast(subject, search string) string
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `search`: String yang dicari
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World, Hello Go"
+result := str.BeforeLast(text, "Hello")
+fmt.Println(result) // Output: "Hello World, "
+```
+
+---
+
+### Between
+
+Mengembalikan bagian di antara dua nilai.
+
+**Signature:**
+```go
+func Between(subject, from, to string) string
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `from`: String awal
+- `to`: String akhir
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello [World] Test"
+result := str.Between(text, "[", "]")
+fmt.Println(result) // Output: "World"
+```
+
+---
+
+### BetweenFirst
+
+Mengembalikan bagian terkecil di antara dua nilai.
+
+**Signature:**
+```go
+func BetweenFirst(subject, from, to string) string
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `from`: String awal
+- `to`: String akhir
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello [World] Test [Again]"
+result := str.BetweenFirst(text, "[", "]")
+fmt.Println(result) // Output: "World"
+```
+
+---
+
+### Camel
+
+Mengkonversi ke camel case.
+
+**Signature:**
+```go
+func Camel(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "hello_world_test"
+result := str.Camel(text)
+fmt.Println(result) // Output: "helloWorldTest"
+```
+
+---
+
+### CharAt
+
+Mengembalikan karakter pada indeks tertentu.
+
+**Signature:**
+```go
+func CharAt(subject string, index int) (string, bool)
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `index`: Indeks karakter
+
+**Returns:**
+- `(string, bool)`: Tuple berisi karakter dan status success
+
+**Example:**
+```go
+text := "Hello"
+char, ok := str.CharAt(text, 1)
+fmt.Println(char, ok) // Output: "e" true
+
+char2, ok2 := str.CharAt(text, -1)
+fmt.Println(char2, ok2) // Output: "o" true
+```
+
+---
+
+### ChopStart
+
+Menghapus string dari awal jika ada.
+
+**Signature:**
+```go
+func ChopStart(subject string, needles ...string) string
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `needles`: String yang akan dihapus
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "HelloWorld"
+result := str.ChopStart(text, "Hello")
+fmt.Println(result) // Output: "World"
+
+result2 := str.ChopStart(text, "Hi")
+fmt.Println(result2) // Output: "HelloWorld" (tidak berubah)
+```
+
+---
+
+### ChopEnd
+
+Menghapus string dari akhir jika ada.
+
+**Signature:**
+```go
+func ChopEnd(subject string, needles ...string) string
+```
+
+**Parameters:**
+- `subject`: String sumber
+- `needles`: String yang akan dihapus
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "HelloWorld"
+result := str.ChopEnd(text, "World")
+fmt.Println(result) // Output: "Hello"
+
+result2 := str.ChopEnd(text, "Hi")
+fmt.Println(result2) // Output: "HelloWorld" (tidak berubah)
+```
+
+---
+
+### Contains
+
+Memeriksa apakah string mengandung substring.
+
+**Signature:**
+```go
+func Contains(haystack string, needles []string, ignoreCase bool) bool
+```
+
+**Parameters:**
+- `haystack`: String sumber
+- `needles`: Array substring yang dicari
+- `ignoreCase`: Apakah case insensitive
+
+**Returns:**
+- `bool`: true jika mengandung, false jika tidak
+
+**Example:**
+```go
+text := "Hello World"
+result := str.Contains(text, []string{"World", "Test"}, false)
+fmt.Println(result) // Output: true
+
+result2 := str.Contains(text, []string{"world"}, false)
+fmt.Println(result2) // Output: false (case sensitive)
+
+result3 := str.Contains(text, []string{"world"}, true)
+fmt.Println(result3) // Output: true (case insensitive)
+```
+
+---
+
+### ContainsAll
+
+Memeriksa apakah string mengandung semua nilai.
+
+**Signature:**
+```go
+func ContainsAll(haystack string, needles []string, ignoreCase bool) bool
+```
+
+**Parameters:**
+- `haystack`: String sumber
+- `needles`: Array substring yang dicari
+- `ignoreCase`: Apakah case insensitive
+
+**Returns:**
+- `bool`: true jika mengandung semua, false jika tidak
+
+**Example:**
+```go
+text := "Hello World Test"
+result := str.ContainsAll(text, []string{"Hello", "World"}, false)
+fmt.Println(result) // Output: true
+
+result2 := str.ContainsAll(text, []string{"Hello", "Test", "Go"}, false)
+fmt.Println(result2) // Output: false
+```
+
+---
+
+### DoesntContain
+
+Memeriksa apakah string tidak mengandung substring.
+
+**Signature:**
+```go
+func DoesntContain(haystack string, needles []string, ignoreCase bool) bool
+```
+
+**Parameters:**
+- `haystack`: String sumber
+- `needles`: Array substring yang dicari
+- `ignoreCase`: Apakah case insensitive
+
+**Returns:**
+- `bool`: true jika tidak mengandung, false jika mengandung
+
+**Example:**
+```go
+text := "Hello World"
+result := str.DoesntContain(text, []string{"Go", "Test"}, false)
+fmt.Println(result) // Output: true
+
+result2 := str.DoesntContain(text, []string{"World"}, false)
+fmt.Println(result2) // Output: false
+```
+
+---
+
+### Deduplicate
+
+Mengganti karakter berurutan dengan karakter tunggal.
+
+**Signature:**
+```go
+func Deduplicate(s, character string) string
+```
+
+**Parameters:**
+- `s`: String sumber
+- `character`: Karakter yang akan dideduplicate
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello    World"
+result := str.Deduplicate(text, " ")
+fmt.Println(result) // Output: "Hello World"
+
+text2 := "aabbccdd"
+result2 := str.Deduplicate(text2, "a")
+fmt.Println(result2) // Output: "abbccdd"
+```
+
+---
+
+### EndsWith
+
+Memeriksa apakah string berakhir dengan substring.
+
+**Signature:**
+```go
+func EndsWith(haystack string, needles []string) bool
+```
+
+**Parameters:**
+- `haystack`: String sumber
+- `needles`: Array substring yang dicari
+
+**Returns:**
+- `bool`: true jika berakhir dengan, false jika tidak
+
+**Example:**
+```go
+text := "Hello World"
+result := str.EndsWith(text, []string{"World", "Test"})
+fmt.Println(result) // Output: true
+```
+
+---
+
+### Finish
+
+Mengakhiri string dengan satu instance nilai.
+
+**Signature:**
+```go
+func Finish(value, cap string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `cap`: String penutup
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello"
+result := str.Finish(text, " World")
+fmt.Println(result) // Output: "Hello World"
+
+text2 := "Hello World World"
+result2 := str.Finish(text2, " World")
+fmt.Println(result2) // Output: "Hello World World" (satu instance)
+```
+
+---
+
+### Wrap
+
+Membungkus string dengan string yang diberikan.
+
+**Signature:**
+```go
+func Wrap(value, before string, after ...string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `before`: String pembuka
+- `after`: String penutup (opsional)
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello"
+result := str.Wrap(text, "[", "]")
+fmt.Println(result) // Output: "[Hello]"
+
+result2 := str.Wrap(text, "<", ">")
+fmt.Println(result2) // Output: "<Hello>"
+```
+
+---
+
+### Unwrap
+
+Membongkar string dari string yang diberikan.
+
+**Signature:**
+```go
+func Unwrap(value, before string, after ...string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `before`: String pembuka
+- `after`: String penutup (opsional)
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "[Hello World]"
+result := str.Unwrap(text, "[", "]")
+fmt.Println(result) // Output: "Hello World"
+
+text2 := "<Hello World>"
+result2 := str.Unwrap(text2, "<", ">")
+fmt.Println(result2) // Output: "Hello World"
+```
+
+---
+
+### IsAscii
+
+Memeriksa apakah string adalah ASCII 7-bit.
+
+**Signature:**
+```go
+func IsAscii(value string) bool
+```
+
+**Parameters:**
+- `value`: String yang akan dicek
+
+**Returns:**
+- `bool`: true jika ASCII, false jika tidak
+
+**Example:**
+```go
+ascii := "Hello"
+nonAscii := "Hello 世界"
+fmt.Println(str.IsAscii(ascii))     // Output: true
+fmt.Println(str.IsAscii(nonAscii))  // Output: false
+```
+
+---
+
+### IsJson
+
+Memeriksa apakah nilai adalah JSON valid.
+
+**Signature:**
+```go
+func IsJson(value string) bool
+```
+
+**Parameters:**
+- `value`: String yang akan dicek
+
+**Returns:**
+- `bool`: true jika JSON valid, false jika tidak
+
+**Example:**
+```go
+jsonText := `{"name":"John","age":30}`
+notJson := "plain text"
+fmt.Println(str.IsJson(jsonText)) // Output: true
+fmt.Println(str.IsJson(notJson))  // Output: false
+```
+
+---
+
+### IsUrl
+
+Memeriksa apakah nilai adalah URL valid.
+
+**Signature:**
+```go
+func IsUrl(value string, protocols []string) bool
+```
+
+**Parameters:**
+- `value`: String yang akan dicek
+- `protocols`: Array protocol yang diizinkan (opsional)
+
+**Returns:**
+- `bool`: true jika URL valid, false jika tidak
+
+**Example:**
+```go
+url1 := "https://example.com"
+url2 := "ftp://example.com"
+url3 := "invalid url"
+fmt.Println(str.IsUrl(url1, []string{"http", "https"})) // Output: true
+fmt.Println(str.IsUrl(url2, []string{"http", "https"})) // Output: false
+fmt.Println(str.IsUrl(url3, nil))                      // Output: false
+```
+
+---
+
+### IsUuid
+
+Memeriksa apakah nilai adalah UUID valid.
+
+**Signature:**
+```go
+func IsUuid(value string) bool
+```
+
+**Parameters:**
+- `value`: String yang akan dicek
+
+**Returns:**
+- `bool`: true jika UUID valid, false jika tidak
+
+**Example:**
+```go
+uuid := "550e8400-e29b-41d4-a716-446655440000"
+notUuid := "not-a-uuid"
+fmt.Println(str.IsUuid(uuid))    // Output: true
+fmt.Println(str.IsUuid(notUuid)) // Output: false
+```
+
+---
+
+### Kebab
+
+Mengkonversi ke kebab case.
+
+**Signature:**
+```go
+func Kebab(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World Test"
+result := str.Kebab(text)
+fmt.Println(result) // Output: "hello-world-test"
+```
+
+---
+
+### Length
+
+Mengembalikan panjang string (unicode-aware).
+
+**Signature:**
+```go
+func Length(value string) int
+```
+
+**Parameters:**
+- `value`: String yang akan dicek
+
+**Returns:**
+- `int`: Jumlah karakter
+
+**Example:**
+```go
+text := "Hello 世界"
+fmt.Println(len(text))       // Output: 9 (panjang byte)
+fmt.Println(str.Length(text)) // Output: 8 (jumlah karakter)
+```
+
+---
+
+### Limit
+
+Membatasi jumlah karakter.
+
+**Signature:**
+```go
+func Limit(value string, limit int, end string, preserveWords bool) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `limit`: Batas jumlah karakter
+- `end`: String penutup jika terpotong
+- `preserveWords`: Apakah mempertahankan kata utuh
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+longText := "This is a very long text that needs truncation"
+result := str.Limit(longText, 20, "...", false)
+fmt.Println(result) // Output: "This is a very long..."
+
+result2 := str.Limit(longText, 20, "...", true)
+fmt.Println(result2) // Output: "This is a very..."
+```
+
+---
+
+### Lower
+
+Mengkonversi ke lowercase.
+
+**Signature:**
+```go
+func Lower(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "HELLO WORLD"
+result := str.Lower(text)
+fmt.Println(result) // Output: "hello world"
+```
+
+---
+
+### Words
+
+Membatasi jumlah kata.
+
+**Signature:**
+```go
+func Words(value string, words int, end string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `words`: Batas jumlah kata
+- `end`: String penutup jika terpotong
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
 text := "This is a sentence with many words"
-wordsLimited := str.Words(text, 3, "...")
-fmt.Println(wordsLimited) // "This is a sentence..."
-
-// Substring
-substr := str.Substr("Hello World", 0, 5)
-fmt.Println(substr) // "Hello"
-
-// Slug for URLs
-title := "How to Build a REST API with Go"
-slug := str.Slug(title, "-", "en", nil)
-fmt.Println(slug) // "how-to-build-a-rest-api-with-go"
-```
-
-### Padding & Trimming
-
-```go
-// Padding
-paddedLeft := str.PadLeft("42", 5, "0")
-fmt.Println(paddedLeft) // "00042"
-
-paddedRight := str.PadRight("42", 5, "0")
-fmt.Println(paddedRight) // "42000"
-
-paddedBoth := str.PadBoth("42", 6, "0")
-fmt.Println(paddedBoth) // "004200"
-
-// Trimming
-trimmed := str.Trim("  Hello World  ")
-fmt.Println(trimmed) // "Hello World"
-
-squished := str.Squish("  Hello    World  ")
-fmt.Println(squished) // "Hello World"
-```
-
-### Encoding & Hashing
-
-```go
-// Base64 encoding/decoding
-encoded := str.ToBase64("Hello World")
-fmt.Println(encoded) // "SGVsbG8gV29ybGQ="
-
-decoded, err := str.FromBase64(encoded, true)
-if err == nil {
-    fmt.Println(decoded) // "Hello World"
-}
-
-// Random string generation
-randomStr := str.Random(16)
-fmt.Println(randomStr) // "aB3dE5fG7hI9jK1lM"
-
-// Extract numbers
-withNumbers := "Phone: 123-456-7890"
-numbers := str.Numbers(withNumbers)
-fmt.Println(numbers) // "1234567890"
+result := str.Words(text, 3, "...")
+fmt.Println(result) // Output: "This is a..."
 ```
 
 ---
 
-## Number Helpers (`number`)
+### Numbers
 
-### Formatting Numbers
+Menghapus semua karakter non-numerik.
 
+**Signature:**
 ```go
-// Basic formatting
-num := 1234567.89
-formatted := number.Format(num, nil, nil, nil)
-fmt.Println(formatted) // "1234567.89"
+func Numbers(value string) string
+```
 
-// With precision
-precision := 2
-formattedWithPrecision := number.Format(num, &precision, nil, nil)
-fmt.Println(formattedWithPrecision) // "1234567.89"
+**Parameters:**
+- `value`: String sumber
 
-// With locale (Indonesia)
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Phone: 123-456-7890"
+result := str.Numbers(text)
+fmt.Println(result) // Output: "1234567890"
+```
+
+---
+
+### PadBoth
+
+Mempad kedua sisi string.
+
+**Signature:**
+```go
+func PadBoth(value string, length int, pad string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `length`: Panjang target
+- `pad`: Karakter padding
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "42"
+result := str.PadBoth(text, 5, "0")
+fmt.Println(result) // Output: "004200"
+```
+
+---
+
+### PadLeft
+
+Mempad sisi kiri string.
+
+**Signature:**
+```go
+func PadLeft(value string, length int, pad string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `length`: Panjang target
+- `pad`: Karakter padding
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "42"
+result := str.PadLeft(text, 5, "0")
+fmt.Println(result) // Output: "00042"
+```
+
+---
+
+### PadRight
+
+Mempad sisi kanan string.
+
+**Signature:**
+```go
+func PadRight(value string, length int, pad string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `length`: Panjang target
+- `pad`: Karakter padding
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "42"
+result := str.PadRight(text, 5, "0")
+fmt.Println(result) // Output: "42000"
+```
+
+---
+
+### ParseCallback
+
+Menganalisis callback style Class@method.
+
+**Signature:**
+```go
+func ParseCallback(callback, defaultMethod string) (string, string)
+```
+
+**Parameters:**
+- `callback`: String callback
+- `defaultMethod`: Method default
+
+**Returns:**
+- `(string, string)`: Tuple berisi class dan method
+
+**Example:**
+```go
+callback := "UserController@show"
+class, method := str.ParseCallback(callback, "index")
+fmt.Println(class, method) // Output: "UserController" "show"
+
+callback2 := "Home"
+class2, method2 := str.ParseCallback(callback2, "index")
+fmt.Println(class2, method2) // Output: "Home" "index"
+```
+
+---
+
+### Position
+
+Mencari posisi pertama substring.
+
+**Signature:**
+```go
+func Position(haystack, needle string, offset int) int
+```
+
+**Parameters:**
+- `haystack`: String sumber
+- `needle`: String yang dicari
+- `offset`: Posisi awal pencarian
+
+**Returns:**
+- `int`: Posisi (index), -1 jika tidak ditemukan
+
+**Example:**
+```go
+text := "Hello World, Go World"
+pos := str.Position(text, "World", 0)
+fmt.Println(pos) // Output: 6
+
+pos2 := str.Position(text, "World", 10)
+fmt.Println(pos2) // Output: 18
+```
+
+---
+
+### Random
+
+Menghasilkan string random.
+
+**Signature:**
+```go
+func Random(length int) string
+```
+
+**Parameters:**
+- `length`: Panjang string yang diinginkan
+
+**Returns:**
+- `string`: String random
+
+**Example:**
+```go
+result := str.Random(16)
+fmt.Println(result) // Output: String random 16 karakter
+```
+
+---
+
+### Repeat
+
+Mengulang string.
+
+**Signature:**
+```go
+func Repeat(s string, times int) string
+```
+
+**Parameters:**
+- `s`: String sumber
+- `times`: Jumlah pengulangan
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Go "
+result := str.Repeat(text, 3)
+fmt.Println(result) // Output: "Go Go Go "
+```
+
+---
+
+### Replace
+
+Mengganti nilai dalam string.
+
+**Signature:**
+```go
+func Replace(search, replace, subject string, caseSensitive bool) string
+```
+
+**Parameters:**
+- `search`: String yang dicari
+- `replace`: String pengganti
+- `subject`: String sumber
+- `caseSensitive`: Apakah case sensitive
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World"
+result := str.Replace("World", "Go", text, true)
+fmt.Println(result) // Output: "Hello Go"
+
+result2 := str.Replace("world", "Go", text, false)
+fmt.Println(result2) // Output: "Hello Go" (case insensitive)
+```
+
+---
+
+### ReplaceFirst
+
+Mengganti pertama kali muncul.
+
+**Signature:**
+```go
+func ReplaceFirst(search, replace, subject string) string
+```
+
+**Parameters:**
+- `search`: String yang dicari
+- `replace`: String pengganti
+- `subject`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello Hello World"
+result := str.ReplaceFirst("Hello", "Hi", text)
+fmt.Println(result) // Output: "Hi Hello World"
+```
+
+---
+
+### ReplaceStart
+
+Mengganti pertama kali muncul di awal.
+
+**Signature:**
+```go
+func ReplaceStart(search, replace, subject string) string
+```
+
+**Parameters:**
+- `search`: String yang dicari
+- `replace`: String pengganti
+- `subject`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello Hello World"
+result := str.ReplaceStart("Hello", "Hi", text)
+fmt.Println(result) // Output: "Hi Hello World"
+
+text2 := "World Hello World"
+result2 := str.ReplaceStart("Hello", "Hi", text2)
+fmt.Println(result2) // Output: "World Hello World" (tidak berubah)
+```
+
+---
+
+### ReplaceLast
+
+Mengganti terakhir kali muncul.
+
+**Signature:**
+```go
+func ReplaceLast(search, replace, subject string) string
+```
+
+**Parameters:**
+- `search`: String yang dicari
+- `replace`: String pengganti
+- `subject`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello Hello World"
+result := str.ReplaceLast("Hello", "Hi", text)
+fmt.Println(result) // Output: "Hello Hi World"
+```
+
+---
+
+### ReplaceEnd
+
+Mengganti terakhir kali muncul di akhir.
+
+**Signature:**
+```go
+func ReplaceEnd(search, replace, subject string) string
+```
+
+**Parameters:**
+- `search`: String yang dicari
+- `replace`: String pengganti
+- `subject`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World World"
+result := str.ReplaceEnd("World", "Go", text)
+fmt.Println(result) // Output: "Hello World Go"
+
+text2 := "Hello Hello World"
+result2 := str.ReplaceEnd("Hello", "Hi", text2)
+fmt.Println(result2) // Output: "Hello Hello World" (tidak berubah)
+```
+
+---
+
+### Remove
+
+Menghapus kemunculan dari string.
+
+**Signature:**
+```go
+func Remove(search []string, subject string, caseSensitive bool) string
+```
+
+**Parameters:**
+- `search`: Array string yang akan dihapus
+- `subject`: String sumber
+- `caseSensitive`: Apakah case sensitive
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World Test"
+result := str.Remove([]string{"Hello", "Test"}, text, true)
+fmt.Println(result) // Output: " World "
+
+result2 := str.Remove([]string{"hello", "test"}, text, false)
+fmt.Println(result2) // Output: " World " (case insensitive)
+```
+
+---
+
+### Reverse
+
+Membalik string.
+
+**Signature:**
+```go
+func Reverse(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello"
+result := str.Reverse(text)
+fmt.Println(result) // Output: "olleH"
+```
+
+---
+
+### Start
+
+Memulai string dengan satu instance nilai.
+
+**Signature:**
+```go
+func Start(value, prefix string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `prefix`: String prefiks
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello"
+result := str.Start(text, "Say ")
+fmt.Println(result) // Output: "Say Hello"
+
+text2 := "Say Say Hello"
+result2 := str.Start(text2, "Say ")
+fmt.Println(result2) // Output: "Say Hello"
+```
+
+---
+
+### Upper
+
+Mengkonversi ke uppercase.
+
+**Signature:**
+```go
+func Upper(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "hello world"
+result := str.Upper(text)
+fmt.Println(result) // Output: "HELLO WORLD"
+```
+
+---
+
+### Title
+
+Mengkonversi ke proper case.
+
+**Signature:**
+```go
+func Title(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "hello world"
+result := str.Title(text)
+fmt.Println(result) // Output: "Hello World"
+```
+
+---
+
+### Snake
+
+Mengkonversi ke snake case.
+
+**Signature:**
+```go
+func Snake(value, delimiter string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `delimiter`: Pemisah
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "HelloWorld"
+result := str.Snake(text, "_")
+fmt.Println(result) // Output: "hello_world"
+
+text2 := "Hello World Test"
+result2 := str.Snake(text2, "_")
+fmt.Println(result2) // Output: "hello_world_test"
+```
+
+---
+
+### Studly
+
+Mengkonversi ke studly caps case.
+
+**Signature:**
+```go
+func Studly(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "hello_world"
+result := str.Studly(text)
+fmt.Println(result) // Output: "HelloWorld"
+```
+
+---
+
+### Pascal
+
+Mengkonversi ke Pascal case.
+
+**Signature:**
+```go
+func Pascal(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "hello_world"
+result := str.Pascal(text)
+fmt.Println(result) // Output: "HelloWorld"
+```
+
+---
+
+### Substr
+
+Mengembalikan bagian string.
+
+**Signature:**
+```go
+func Substr(s string, start int, length ...int) string
+```
+
+**Parameters:**
+- `s`: String sumber
+- `start`: Posisi awal
+- `length`: Panjang (opsional)
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World"
+result := str.Substr(text, 0, 5)
+fmt.Println(result) // Output: "Hello"
+
+result2 := str.Substr(text, -5, 3)
+fmt.Println(result2) // Output: "Wor"
+```
+
+---
+
+### SubstrCount
+
+Mengembalikan jumlah kemunculan substring.
+
+**Signature:**
+```go
+func SubstrCount(haystack, needle string, offset, length int) int
+```
+
+**Parameters:**
+- `haystack`: String sumber
+- `needle`: String yang dicari
+- `offset`: Posisi awal (opsional)
+- `length`: Panjang (opsional)
+
+**Returns:**
+- `int`: Jumlah kemunculan
+
+**Example:**
+```go
+text := "Hello World, Hello Go"
+count := str.SubstrCount(text, "Hello", 0, -1)
+fmt.Println(count) // Output: 2
+
+count2 := str.SubstrCount(text, "l", 0, -1)
+fmt.Println(count2) // Output: 3
+```
+
+---
+
+### Swap
+
+Mengganti keyword dalam string.
+
+**Signature:**
+```go
+func Swap(m map[string]string, subject string) string
+```
+
+**Parameters:**
+- `m`: Map keyword dan replacement
+- `subject`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "The cat sat on the mat"
+mapping := map[string]string{
+    "cat": "dog",
+    "sat": "sat",
+}
+result := str.Swap(mapping, text)
+fmt.Println(result) // Output: "The dog sat on the mat"
+```
+
+---
+
+### Take
+
+Mengambil karakter pertama atau terakhir.
+
+**Signature:**
+```go
+func Take(s string, limit int) string
+```
+
+**Parameters:**
+- `s`: String sumber
+- `limit`: Jumlah karakter (negatif untuk mengambil dari belakang)
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World"
+result := str.Take(text, 5)
+fmt.Println(result) // Output: "Hello"
+
+result2 := str.Take(text, -5)
+fmt.Println(result2) // Output: "World"
+```
+
+---
+
+### ToBase64
+
+Mengkonversi ke Base64 encoding.
+
+**Signature:**
+```go
+func ToBase64(s string) string
+```
+
+**Parameters:**
+- `s`: String yang akan dikonversi
+
+**Returns:**
+- `string`: String Base64
+
+**Example:**
+```go
+text := "Hello World"
+result := str.ToBase64(text)
+fmt.Println(result) // Output: "SGVsbG8gV29ybGQ="
+```
+
+---
+
+### FromBase64
+
+Mendekode Base64 string.
+
+**Signature:**
+```go
+func FromBase64(s string, strict bool) (string, error)
+```
+
+**Parameters:**
+- `s`: String Base64
+- `strict`: Apakah strict mode
+
+**Returns:**
+- `(string, error)`: Tuple berisi hasil decode dan error
+
+**Example:**
+```go
+encoded := "SGVsbG8gV29ybGQ="
+result, err := str.FromBase64(encoded, true)
+fmt.Println(result, err) // Output: "Hello World" <nil>
+```
+
+---
+
+### Lcfirst
+
+Membuat karakter pertama lowercase.
+
+**Signature:**
+```go
+func Lcfirst(s string) string
+```
+
+**Parameters:**
+- `s`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "Hello World"
+result := str.Lcfirst(text)
+fmt.Println(result) // Output: "hello World"
+```
+
+---
+
+### Ucfirst
+
+Membuat karakter pertama uppercase.
+
+**Signature:**
+```go
+func Ucfirst(s string) string
+```
+
+**Parameters:**
+- `s`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "hello world"
+result := str.Ucfirst(text)
+fmt.Println(result) // Output: "Hello world"
+```
+
+---
+
+### Ucsplit
+
+Memisahkan berdasarkan karakter uppercase.
+
+**Signature:**
+```go
+func Ucsplit(s string) []string
+```
+
+**Parameters:**
+- `s`: String sumber
+
+**Returns:**
+- `[]string`: Array hasil
+
+**Example:**
+```go
+text := "HelloWorldTest"
+result := str.Ucsplit(text)
+fmt.Println(result) // Output: [Hello World Test]
+```
+
+---
+
+### WordCount
+
+Mengembalikan jumlah kata.
+
+**Signature:**
+```go
+func WordCount(s string) int
+```
+
+**Parameters:**
+- `s`: String sumber
+
+**Returns:**
+- `int`: Jumlah kata
+
+**Example:**
+```go
+text := "Hello World Test"
+count := str.WordCount(text)
+fmt.Println(count) // Output: 3
+```
+
+---
+
+### Trim
+
+Menghapus whitespace dari kedua ujung.
+
+**Signature:**
+```go
+func Trim(value string, charlist ...string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `charlist`: Karakter yang akan dihapus (opsional)
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "  Hello World  "
+result := str.Trim(text)
+fmt.Println(result) // Output: "Hello World"
+
+result2 := str.Trim(text, "Hd")
+fmt.Println(result2) // Output: "ello World"
+```
+
+---
+
+### Ltrim
+
+Menghapus whitespace dari awal.
+
+**Signature:**
+```go
+func Ltrim(value string, charlist ...string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `charlist`: Karakter yang akan dihapus (opsional)
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "  Hello World  "
+result := str.Ltrim(text)
+fmt.Println(result) // Output: "Hello World  "
+```
+
+---
+
+### Rtrim
+
+Menghapus whitespace dari akhir.
+
+**Signature:**
+```go
+func Rtrim(value string, charlist ...string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+- `charlist`: Karakter yang akan dihapus (opsional)
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "  Hello World  "
+result := str.Rtrim(text)
+fmt.Println(result) // Output: "  Hello World"
+```
+
+---
+
+### Squish
+
+Menghapus whitespace ekstra.
+
+**Signature:**
+```go
+func Squish(value string) string
+```
+
+**Parameters:**
+- `value`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "  Hello    World  "
+result := str.Squish(text)
+fmt.Println(result) // Output: "Hello World"
+```
+
+---
+
+### StartsWith
+
+Memeriksa apakah string dimulai dengan substring.
+
+**Signature:**
+```go
+func StartsWith(haystack string, needles []string) bool
+```
+
+**Parameters:**
+- `haystack`: String sumber
+- `needles`: Array substring yang dicari
+
+**Returns:**
+- `bool`: true jika dimulai dengan, false jika tidak
+
+**Example:**
+```go
+text := "Hello World"
+result := str.StartsWith(text, []string{"Hello", "Hi"})
+fmt.Println(result) // Output: true
+```
+
+---
+
+### Match
+
+Mengambil string yang cocok dengan pattern.
+
+**Signature:**
+```go
+func Match(pattern, subject string) string
+```
+
+**Parameters:**
+- `pattern`: Regex pattern
+- `subject`: String sumber
+
+**Returns:**
+- `string`: String yang cocok
+
+**Example:**
+```go
+text := "Price: $123.45"
+result := str.Match(`\$\d+\.\d+`, text)
+fmt.Println(result) // Output: "$123.45"
+
+result2 := str.Match(`(\w+)`, text)
+fmt.Println(result2) // Output: "Price"
+```
+
+---
+
+### IsMatch
+
+Memeriksa apakah string cocok dengan pattern.
+
+**Signature:**
+```go
+func IsMatch(pattern, value string) bool
+```
+
+**Parameters:**
+- `pattern`: Regex pattern
+- `value`: String yang akan dicek
+
+**Returns:**
+- `bool`: true jika cocok, false jika tidak
+
+**Example:**
+```go
+text := "12345"
+result := str.IsMatch(`^\d+$`, text)
+fmt.Println(result) // Output: true
+```
+
+---
+
+### MatchAll
+
+Mengambil semua string yang cocok dengan pattern.
+
+**Signature:**
+```go
+func MatchAll(pattern, subject string) ([]string, error)
+```
+
+**Parameters:**
+- `pattern`: Regex pattern
+- `subject`: String sumber
+
+**Returns:**
+- `([]string, error)`: Tuple berisi array hasil dan error
+
+**Example:**
+```go
+text := "abc123def456ghi"
+result, err := str.MatchAll(`\d+`, text)
+fmt.Println(result, err) // Output: [123 456] <nil>
+```
+
+---
+
+### ReplaceArray
+
+Mengganti secara berurutan dengan array.
+
+**Signature:**
+```go
+func ReplaceArray(search string, replace []string, subject string) string
+```
+
+**Parameters:**
+- `search`: String yang dicari
+- `replace`: Array replacement
+- `subject`: String sumber
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
+text := "one-two-three-four"
+result := str.ReplaceArray("-", []string{"1", "2", "3"}, text)
+fmt.Println(result) // Output: "1-2-3-four"
+```
+
+---
+
+### ReplaceMatches
+
+Mengganti menggunakan regex pattern.
+
+**Signature:**
+```go
+func ReplaceMatches(pattern string, replace interface{}, subject string, limit int) (string, error)
+```
+
+**Parameters:**
+- `pattern`: Regex pattern
+- `replace`: String atau fungsi replacement
+- `subject`: String sumber
+- `limit`: Batas jumlah penggantian (0 untuk unlimited)
+
+**Returns:**
+- `(string, error)`: Tuple berisi hasil dan error
+
+**Example:**
+```go
+text := "Hello123World456"
+result, err := str.ReplaceMatches(`\d+`, "X", text, 0)
+fmt.Println(result, err) // Output: "HelloXWorldX" <nil>
+
+// Dengan limit
+result2, err2 := str.ReplaceMatches(`\d+`, "X", text, 1)
+fmt.Println(result2, err2) // Output: "HelloXWorld456" <nil>
+```
+
+---
+
+### Slug
+
+Menghasilkan slug yang friendly untuk URL.
+
+**Signature:**
+```go
+func Slug(title, separator, language string, dictionary map[string]string) string
+```
+
+**Parameters:**
+- `title`: String sumber
+- `separator`: Pemisah
+- `language`: Bahasa
+- `dictionary`: Dictionary kustom
+
+**Returns:**
+- `string`: Slug hasil
+
+**Example:**
+```go
+title := "Hello World! @#$%^&*() Test"
+result := str.Slug(title, "-", "en", nil)
+fmt.Println(result) // Output: "hello-world-test"
+
+customDict := map[string]string{
+    "&": "and",
+}
+result2 := str.Slug(title, "-", "en", customDict)
+fmt.Println(result2) // Output: "hello-world-and-test"
+```
+
+---
+
+### FlushCache
+
+Menghapus semua cache casing.
+
+**Signature:**
+```go
+func FlushCache()
+```
+
+**Parameters:**
+- Tidak ada parameter
+
+**Returns:**
+- `void`: Tidak ada nilai retorno
+
+**Example:**
+```go
+str.FlushCache() // Menghapus cache internal
+```
+
+---
+
+## Number Helper Functions
+
+### Format
+
+Memformat angka sesuai dengan locale yang ditentukan.
+
+**Signature:**
+```go
+func Format(number float64, precision *int, maxPrecision *int, locale *string) string
+```
+
+**Parameters:**
+- `number`: Angka yang akan diformat
+- `precision`: Presisi desimal (opsional, bisa nil)
+- `maxPrecision`: Presisi maksimal (opsional, bisa nil)
+- `locale`: Locale untuk format (opsional, bisa nil, default: "en")
+
+**Returns:**
+- `string`: String yang sudah diformat
+
+**Example:**
+```go
+// Format dasar
+formatted := number.Format(1234.567, nil, nil, nil)
+// Output: "1234.567"
+
+// Format dengan precision
+prec := 2
+formatted := number.Format(1234.567, &prec, nil, nil)
+// Output: "1234.57"
+
+// Format dengan locale Indonesia
 locale := "id"
-formattedID := number.Format(num, &precision, nil, &locale)
-fmt.Println(formattedID) // "1.234.567,89"
+formatted := number.Format(1234.567, &prec, nil, &locale)
+// Output: "1234,57"
 ```
 
-### Currency Formatting
+---
 
+### Currency
+
+Memformat angka sebagai mata uang.
+
+**Signature:**
 ```go
-// USD Currency
-amount := 1234.56
-usd := number.Currency(amount, "USD", nil, nil)
-fmt.Println(usd) // "$1,234.56"
-
-// IDR Currency
-idrAmount := 1500000
-idr := number.Currency(idrAmount, "IDR", nil, nil)
-fmt.Println(idr) // "Rp 1.500.000,00"
-
-// Custom locale for currency
-number.UseLocale("id")
-idrFormatted := number.Currency(amount, "IDR", nil, nil)
-fmt.Println(idrFormatted) // "Rp 1.234,56"
+func Currency(number float64, in string, locale *string, precision *int) string
 ```
 
-### File Size & Human Readable
+**Parameters:**
+- `number`: Angka yang akan diformat
+- `in`: Kode mata uang (contoh: "USD", "IDR", "EUR")
+- `locale`: Locale untuk format (opsional)
+- `precision`: Presisi desimal (opsional, default: 2)
 
+**Returns:**
+- `string`: String yang sudah diformat sebagai mata uang
+
+**Example:**
 ```go
-// File size formatting
-fileSize := 1024 * 1024 * 5 // 5 MB
-formattedSize := number.FileSize(fileSize, 2, nil)
-fmt.Println(formattedSize) // "5.00 MB"
+// Format USD
+currency := number.Currency(1234.56, "USD", nil, nil)
+// Output: "$1234.56"
 
-// Human readable numbers
-readable := number.ForHumans(1500000, 1, nil, true)
-fmt.Println(readable) // "1.5M"
+// Format IDR
+currencyIDR := number.Currency(1234567, "IDR", nil, nil)
+// Output: "Rp 1234567,00"
 
-readableFull := number.ForHumans(1500000, 1, nil, false)
-fmt.Println(readableFull) // "1.5 million"
-
-// Abbreviated
-abbreviated := number.Abbreviate(2500000, 1, nil)
-fmt.Println(abbreviated) // "2.5M"
+// Format EUR
+currencyEUR := number.Currency(1234.56, "EUR", nil, nil)
+// Output: "€1234.56"
 ```
 
-### Ordinal & Percentage
+**Supported Currencies:**
+- USD ($)
+- EUR (€)
+- GBP (£)
+- JPY (¥)
+- IDR (Rp)
+- INR (₹)
+- CNY (¥)
+- AUD (A$)
+- CAD (C$)
 
+---
+
+### Percentage
+
+Mengkonversi angka menjadi format persentase.
+
+**Signature:**
 ```go
-// Ordinal numbers
+func Percentage(number float64, precision int, maxPrecision *int, locale *string) string
+```
+
+**Parameters:**
+- `number`: Angka yang akan dikonversi (misalnya 75.5 untuk 75.5%)
+- `precision`: Presisi desimal
+- `maxPrecision`: Presisi maksimal (opsional)
+- `locale`: Locale untuk format (opsional)
+
+**Returns:**
+- `string`: String yang sudah diformat sebagai persentase
+
+**Example:**
+```go
+percentage := number.Percentage(75.5, 1, nil, nil)
+// Output: "0.755%"
+
+percentage := number.Percentage(100, 0, nil, nil)
+// Output: "1%"
+```
+
+---
+
+### FileSize
+
+Mengkonversi angka menjadi ukuran file.
+
+**Signature:**
+```go
+func FileSize(bytes float64, precision int, maxPrecision *int) string
+```
+
+**Parameters:**
+- `bytes`: Jumlah byte
+- `precision`: Presisi desimal
+- `maxPrecision`: Presisi maksimal (opsional)
+
+**Returns:**
+- `string`: String yang sudah diformat sebagai ukuran file
+
+**Example:**
+```go
+fileSize := number.FileSize(1024*1024*5, 2, nil)
+// Output: "5.00 MB"
+
+fileSize2 := number.FileSize(1024*1024*1024*2, 1, nil)
+// Output: "2.0 GB"
+```
+
+---
+
+### ForHumans
+
+Mengkonversi angka menjadi format yang mudah dibaca manusia.
+
+**Signature:**
+```go
+func ForHumans(number float64, precision int, maxPrecision *int, abbreviate bool) string
+```
+
+**Parameters:**
+- `number`: Angka yang akan dikonversi
+- `precision`: Presisi desimal
+- `maxPrecision`: Presisi maksimal (opsional)
+- `abbreviate`: Apakah menggunakan singkatan (true) atau nama penuh (false)
+
+**Returns:**
+- `string`: String yang mudah dibaca manusia
+
+**Example:**
+```go
+human := number.ForHumans(1500000, 1, nil, true)
+// Output: "1.5M"
+
+humanFull := number.ForHumans(1500000, 1, nil, false)
+// Output: "1.5 million"
+```
+
+---
+
+### Abbreviate
+
+Mengkonversi ke bentuk singkatan.
+
+**Signature:**
+```go
+func Abbreviate(number float64, precision int, maxPrecision *int) string
+```
+
+**Parameters:**
+- `number`: Angka yang akan disingkat
+- `precision`: Presisi desimal
+- `maxPrecision`: Presisi maksimal (opsional)
+
+**Returns:**
+- `string`: String singkatan
+
+**Example:**
+```go
+abbreviated := number.Abbreviate(1500000, 1, nil)
+// Output: "1.5M"
+```
+
+---
+
+### Ordinal
+
+Mengkonversi angka ke bentuk ordinal (1st, 2nd, 3rd, etc.).
+
+**Signature:**
+```go
+func Ordinal(number float64, locale *string) string
+```
+
+**Parameters:**
+- `number`: Angka yang akan dikonversi
+- `locale`: Locale untuk format (opsional)
+
+**Returns:**
+- `string`: String ordinal
+
+**Example:**
+```go
 for i := 1; i <= 5; i++ {
-    ordinal := number.Ordinal(i, nil)
+    ordinal := number.Ordinal(float64(i), nil)
     fmt.Printf("%d -> %s\n", i, ordinal)
 }
+// Output:
 // 1 -> 1st
 // 2 -> 2nd
 // 3 -> 3rd
 // 4 -> 4th
 // 5 -> 5th
-
-// Percentage
-percentage := number.Percentage(75.5, 2, nil, nil)
-fmt.Println(percentage) // "0.7550%"
 ```
 
-### Number Operations
+---
 
+### Clamp
+
+Membatasi angka antara nilai minimum dan maksimum.
+
+**Signature:**
 ```go
-// Clamp numbers
+func Clamp(number, min, max float64) float64
+```
+
+**Parameters:**
+- `number`: Angka yang akan dibatasi
+- `min`: Nilai minimum
+- `max`: Nilai maksimum
+
+**Returns:**
+- `float64`: Angka yang sudah dibatasi
+
+**Example:**
+```go
 clamped := number.Clamp(150, 0, 100)
-fmt.Println(clamped) // 100
+// Output: 100
 
 clamped2 := number.Clamp(-10, 0, 100)
-fmt.Println(clamped2) // 0
+// Output: 0
 
-// Remove trailing zeros
-trimmed := number.Trim(123.45000)
-fmt.Println(trimmed) // 123.45
-
-// Number pairs
-pairs := number.Pairs(100, 25, 0)
-fmt.Println(pairs) // [[0 25] [25 50] [50 75] [75 100]]
+clamped3 := number.Clamp(50, 0, 100)
+// Output: 50
 ```
 
-### Custom Units
+---
 
+### Summarize
+
+Mengkonversi dengan unit kustom.
+
+**Signature:**
 ```go
-// Custom units for summarize
+func Summarize(number float64, precision int, maxPrecision *int, units map[int]string) string
+```
+
+**Parameters:**
+- `number`: Angka yang akan disimpulkan
+- `precision`: Presisi desimal
+- `maxPrecision`: Presisi maksimal (opsional)
+- `units`: Map unit kustom
+
+**Returns:**
+- `string`: String hasil
+
+**Example:**
+```go
 customUnits := map[int]string{
     3: "K",
-    6: "M", 
+    6: "M",
     9: "B",
-    12: "T",
 }
-
 summarized := number.Summarize(1500000, 1, nil, customUnits)
-fmt.Println(summarized) // "1.5M"
+// Output: "1.5M"
+```
 
-// Locale context
+---
+
+### Pairs
+
+Membagi angka menjadi pasangan nilai min/max.
+
+**Signature:**
+```go
+func Pairs(to, by, offset float64) [][]float64
+```
+
+**Parameters:**
+- `to`: Nilai target
+- `by`: Interval
+- `offset`: Offset awal
+
+**Returns:**
+- `[][]float64`: Array pasangan
+
+**Example:**
+```go
+pairs := number.Pairs(100, 25, 0)
+// Output: [[0 25] [25 50] [50 75] [75 100]]
+
+pairs2 := number.Pairs(100, 30, 5)
+// Output: [[5 35] [35 65] [65 95] [95 100]]
+```
+
+---
+
+### Trim
+
+Menghapus angka nol di belakang desimal.
+
+**Signature:**
+```go
+func Trim(number float64) float64
+```
+
+**Parameters:**
+- `number`: Angka yang akan dibersihkan
+
+**Returns:**
+- `float64`: Angka hasil
+
+**Example:**
+```go
+trimmed := number.Trim(123.45000)
+// Output: 123.45
+
+trimmed2 := number.Trim(100.000)
+// Output: 100
+```
+
+---
+
+### WithLocale
+
+Menjalankan callback dengan locale tertentu.
+
+**Signature:**
+```go
+func WithLocale(locale string, callback func())
+```
+
+**Parameters:**
+- `locale`: Locale yang akan digunakan
+- `callback`: Fungsi yang akan dijalankan
+
+**Returns:**
+- `void`: Tidak ada nilai retorno
+
+**Example:**
+```go
+precision := 2
 number.WithLocale("id", func() {
     formatted := number.Format(1234.56, &precision, nil, nil)
-    fmt.Println("Indonesian format:", formatted) // "1.234,56"
+    fmt.Println(formatted) // Output: "1.234,56"
 })
 ```
 
 ---
 
-## Real-World Use Cases
+### UseLocale
 
-### 1. API Response Formatting
+Mengatur locale default.
 
+**Signature:**
 ```go
-type User struct {
-    ID       int     `json:"id"`
-    Name     string  `json:"name"`
-    Email    string  `json:"email"`
-    Salary   float64 `json:"salary"`
-    JoinDate string  `json:"join_date"`
-}
-
-func FormatUserResponse(user User) map[string]interface{} {
-    return map[string]interface{}{
-        "id":       user.ID,
-        "name":     str.Title(str.Replace("_", " ", user.Name, true)),
-        "email":    str.Lower(user.Email),
-        "salary":   number.Currency(user.Salary, "USD", nil, nil),
-        "join_date": user.JoinDate,
-        "active":   true,
-    }
-}
-
-// Usage
-user := User{
-    ID:     1,
-    Name:   "john_doe",
-    Email:  "JOHN@EXAMPLE.COM",
-    Salary: 75000.50,
-}
-
-formatted := FormatUserResponse(response)
-fmt.Println(formatted)
-/*
-map[email:john@example.com 
-     id:1 
-     join_date:2024-01-01 
-     name:John Doe 
-     salary:$75,000.50 
-     active:true]
-*/
+func UseLocale(locale string)
 ```
 
-### 2. Data Processing Pipeline
+**Parameters:**
+- `locale`: Locale yang akan dijadikan default
 
+**Returns:**
+- `void`: Tidak ada nilai retorno
+
+**Example:**
 ```go
-func ProcessOrders(orders []map[string]interface{}) []map[string]interface{} {
-    // Process each order
-    processed := arr.Map(orders, func(order interface{}) interface{} {
-        orderMap := order.(map[string]interface{})
-        
-        // Format customer name
-        if name, exists := orderMap["customer_name"]; exists {
-            orderMap["customer_name"] = str.Title(str.Squish(name.(string)))
-        }
-        
-        // Format order total
-        if total, exists := orderMap["total"]; exists {
-            orderMap["total_formatted"] = number.Currency(total.(float64), "USD", nil, nil)
-        }
-        
-        // Generate order slug
-        if orderID, exists := orderMap["order_id"]; exists {
-            orderMap["order_slug"] = str.Slug(fmt.Sprintf("order-%d", orderID), "-", "en", nil)
-        }
-        
-        return orderMap
-    })
-    
-    // Filter active orders only
-    activeOrders := arr.Where(processed, func(order interface{}) bool {
-        return order.(map[string]interface{})["status"].(string) == "active"
-    })
-    
-    // Sort by date
-    sortedOrders := arr.Sort(activeOrders, func(a, b interface{}) bool {
-        dateA := a.(map[string]interface{})["order_date"].(string)
-        dateB := b.(map[string]interface{})["order_date"].(string)
-        return dateA > dateB
-    })
-    
-    return sortedOrders.([]interface{})
-}
-```
+number.UseLocale("id")
+fmt.Println(number.DefaultLocale()) // Output: "id"
 
-### 3. Configuration Management
-
-```go
-type AppConfig struct {
-    Name        string                 `json:"name"`
-    Version     string                 `json:"version"`
-    Database    map[string]interface{} `json:"database"`
-    Cache       map[string]interface{} `json:"cache"`
-    Features    []interface{}          `json:"features"`
-}
-
-func LoadConfig(rawConfig map[string]interface{}) *AppConfig {
-    // Extract with defaults
-    name := arr.Get(rawConfig, "app.name", "MyApp")
-    version := arr.Get(rawConfig, "app.version", "1.0.0")
-    
-    // Process database config
-    dbConfig := arr.Get(rawConfig, "database", map[string]interface{}{})
-    if host := arr.Get(dbConfig.(map[string]interface{}), "host", nil); host != nil {
-        arr.Set(&dbConfig, "host", str.Lower(host.(string)))
-    }
-    
-    // Validate features
-    features := arr.Get(rawConfig, "features", []interface{}{})
-    validFeatures := arr.Where(features, func(feature interface{}) bool {
-        return str.IsMatch(`^[a-z0-9_]+$`, feature.(string))
-    })
-    
-    return &AppConfig{
-        Name:     name.(string),
-        Version:  version.(string),
-        Database: dbConfig.(map[string]interface{}),
-        Features: validFeatures.([]interface{}),
-    }
-}
-```
-
-### 4. URL & Slug Generation
-
-```go
-type BlogPost struct {
-    ID      int    `json:"id"`
-    Title   string `json:"title"`
-    Content string `json:"content"`
-    Author  string `json:"author"`
-}
-
-func (post *BlogPost) GenerateSlug() string {
-    // Clean title
-    cleanTitle := str.Squish(post.Title)
-    
-    // Generate URL-friendly slug
-    slug := str.Slug(cleanTitle, "-", "en", nil)
-    
-    // Add ID for uniqueness
-    return fmt.Sprintf("%s-%d", slug, post.ID)
-}
-
-func FormatBlogPost(post *BlogPost) map[string]interface{} {
-    return map[string]interface{}{
-        "id":         post.ID,
-        "title":      str.Title(post.Title),
-        "slug":       post.GenerateSlug(),
-        "excerpt":    str.Words(post.Content, 25, "..."),
-        "author_url": str.Slug(post.Author, "-", "en", nil),
-        "word_count": str.WordCount(post.Content),
-    }
-}
-```
-
-### 5. Form Validation & Processing
-
-```go
-type UserRegistration struct {
-    Username string `json:"username"`
-    Email    string `json:"email"`
-    Password string `json:"password"`
-    Age      int    `json:"age"`
-}
-
-func ValidateRegistration(data map[string]interface{}) map[string]interface{} {
-    errors := make(map[string]interface{})
-    
-    // Username validation
-    username := arr.Get(data, "username", "").(string)
-    if len(username) < 3 {
-        errors["username"] = "Username must be at least 3 characters"
-    } else if !str.IsMatch(`^[a-zA-Z0-9_]+$`, username) {
-        errors["username"] = "Username can only contain letters, numbers, and underscores"
-    }
-    
-    // Email validation
-    email := arr.Get(data, "email", "").(string)
-    if !str.IsMatch(`^[^\s@]+@[^\s@]+\.[^\s@]+$`, email) {
-        errors["email"] = "Invalid email format"
-    }
-    
-    // Age validation
-    age := arr.Get(data, "age", 0).(int)
-    if age < 13 {
-        errors["age"] = "Must be at least 13 years old"
-    } else if age > 120 {
-        errors["age"] = "Invalid age"
-    }
-    
-    return errors
-}
-
-func ProcessRegistration(data map[string]interface{}) map[string]interface{} {
-    // Clean and format data
-    cleaned := make(map[string]interface{})
-    
-    cleaned["username"] = str.Lower(str.Trim(arr.Get(data, "username", "").(string)))
-    cleaned["email"] = str.Lower(str.Trim(arr.Get(data, "email", "").(string)))
-    cleaned["age"] = arr.Get(data, "age", 0)
-    cleaned["created_at"] = time.Now().Format("2006-01-02 15:04:05")
-    
-    return cleaned
-}
+formatted := number.Format(1234.56, nil, nil, nil)
+// Output: "1.234,56"
 ```
 
 ---
 
-## Best Practices
+### DefaultLocale
 
-### 1. Error Handling
+Mengembalikan locale default.
 
+**Signature:**
 ```go
-// Always check for errors in operations that might fail
-encoded := str.ToBase64("Hello World")
-if encoded != "" {
-    decoded, err := str.FromBase64(encoded, true)
-    if err != nil {
-        log.Printf("Failed to decode base64: %v", err)
-    } else {
-        fmt.Println("Decoded:", decoded)
-    }
-}
-
-// Handle type assertions safely
-value := arr.Get(data, "some.nested.value", nil)
-if value != nil {
-    if strValue, ok := value.(string); ok {
-        // Use string value
-        fmt.Println(strValue)
-    } else if intValue, ok := value.(int); ok {
-        // Use int value
-        fmt.Println(intValue)
-    }
-}
+func DefaultLocale() string
 ```
 
-### 2. Performance Considerations
+**Parameters:**
+- Tidak ada parameter
 
+**Returns:**
+- `string`: Locale default saat ini
+
+**Example:**
 ```go
-// Pre-define functions for repeated use
-var isEven = func(n interface{}) bool {
-    return n.(int)%2 == 0
-}
-
-numbers := []interface{}{1, 2, 3, 4, 5, 6, 7, 8, 9, 10}
-evens := arr.Filter(numbers, isEven) // More efficient than inline function
-
-// Reuse compiled regex patterns
-var emailRegex = `^[^\s@]+@[^\s@]+\.[^\s@]+$`
-func isValidEmail(email string) bool {
-    return str.IsMatch(emailRegex, email)
-}
-```
-
-### 3. Chaining Operations
-
-```go
-// Chain multiple array operations
-result := arr.
-    Map(filteredData, transformFunc).
-    Sort(sortFunc).
-    Take(10)
-
-// Combine string operations
-cleanText := str.
-    Trim(input).
-    Squish().
-    Lower().
-    Limit(100, "...", false)
-```
-
-### 4. Configuration & Defaults
-
-```go
-// Provide sensible defaults
-func formatPrice(price float64, currency string) string {
-    validCurrencies := []string{"USD", "IDR", "EUR"}
-    if !arr.Contains(validCurrencies, []string{currency}, false) {
-        currency = "USD"
-    }
-    
-    precision := 2
-    return number.Currency(price, currency, &precision, nil)
-}
+number.UseLocale("en")
+locale := number.DefaultLocale()
+fmt.Println(locale) // Output: "en"
 ```
 
 ---
 
-## Advanced Patterns
+### DefaultCurrency
 
-### 1. Functional Programming Style
+Mengembalikan mata uang default.
 
+**Signature:**
 ```go
-// Pipeline processing
-func ProcessUserData(users []map[string]interface{}) []map[string]interface{} {
-    pipeline := []func([]map[string]interface{}) []map[string]interface{}{
-        func(data []map[string]interface{}) []map[string]interface{} {
-            // Filter active users
-            filtered := arr.Where(data, func(u interface{}) bool {
-                return u.(map[string]interface{})["active"].(bool)
-            })
-            return filtered.([]map[string]interface{})
-        },
-        func(data []map[string]interface{}) []map[string]interface{} {
-            // Map to clean format
-            mapped := arr.Map(data, func(u interface{}) interface{} {
-                user := u.(map[string]interface{})
-                user["name"] = str.Title(user["name"].(string))
-                user["email"] = str.Lower(user["email"].(string))
-                return user
-            })
-            return mapped.([]map[string]interface{})
-        },
-        func(data []map[string]interface{}) []map[string]interface{} {
-            // Sort by name
-            sorted := arr.Sort(data, func(a, b interface{}) bool {
-                return a.(map[string]interface{})["name"].(string) < 
-                       b.(map[string]interface{})["name"].(string)
-            })
-            return sorted.([]map[string]interface{})
-        },
-    }
-    
-    // Execute pipeline
-    result := make([]map[string]interface{}, len(users))
-    copy(result, users)
-    
-    for _, step := range pipeline {
-        result = step(result)
-    }
-    
-    return result
-}
+func DefaultCurrency() string
 ```
 
-### 2. Builder Pattern
+**Parameters:**
+- Tidak ada parameter
 
+**Returns:**
+- `string`: Mata uang default saat ini
+
+**Example:**
 ```go
-type ResponseBuilder struct {
-    data map[string]interface{}
-}
-
-func NewResponseBuilder() *ResponseBuilder {
-    return &ResponseBuilder{
-        data: make(map[string]interface{}),
-    }
-}
-
-func (b *ResponseBuilder) SetStatus(status string) *ResponseBuilder {
-    b.data["status"] = str.Lower(status)
-    return b
-}
-
-func (b *ResponseBuilder) SetMessage(message string) *ResponseBuilder {
-    b.data["message"] = str.Title(message)
-    return b
-}
-
-func (b *ResponseBuilder) SetData(data interface{}) *ResponseBuilder {
-    b.data["data"] = data
-    return b
-}
-
-func (b *ResponseBuilder) SetPagination(total, page, perPage int) *ResponseBuilder {
-    b.data["pagination"] = map[string]interface{}{
-        "total":     total,
-        "page":      page,
-        "per_page":  perPage,
-        "total_pages": int(math.Ceil(float64(total) / float64(perPage))),
-    }
-    return b
-}
-
-func (b *ResponseBuilder) Build() map[string]interface{} {
-    return b.data
-}
-
-// Usage
-response := NewResponseBuilder().
-    SetStatus("success").
-    SetMessage("user_created").
-    SetData(userData).
-    SetPagination(totalUsers, page, perPage).
-    Build()
+number.UseCurrency("GBP")
+currency := number.DefaultCurrency()
+fmt.Println(currency) // Output: "GBP"
 ```
-
-### 3. Validation Chain
-
-```go
-type ValidationRule struct {
-    Field   string
-    Valid   func(interface{}) bool
-    Message string
-}
-
-func ValidateUser(userData map[string]interface{}) []string {
-    rules := []ValidationRule{
-        {
-            Field:   "username",
-            Valid:   func(v interface{}) bool { return str.Length(v.(string)) >= 3 },
-            Message: "Username must be at least 3 characters",
-        },
-        {
-            Field:   "email",
-            Valid:   func(v interface{}) bool { return str.IsMatch(`^[^\s@]+@[^\s@]+\.[^\s@]+$`, v.(string)) },
-            Message: "Invalid email format",
-        },
-        {
-            Field:   "age",
-            Valid:   func(v interface{}) bool { return v.(int) >= 13 && v.(int) <= 120 },
-            Message: "Age must be between 13 and 120",
-        },
-    }
-    
-    var errors []string
-    for _, rule := range rules {
-        value := arr.Get(userData, rule.Field, nil)
-        if value != nil && !rule.Valid(value) {
-            errors = append(errors, fmt.Sprintf("%s: %s", rule.Field, rule.Message))
-        }
-    }
-    
-    return errors
-}
-```
-
----
-
-## Tips & Tricks
-
-### 1. Working with JSON
-
-```go
-// Parse JSON and use helpers
-jsonData := `{"user":{"profile":{"name":"john doe","email":"JOHN@EXAMPLE.COM"}}}`
-var data map[string]interface{}
-json.Unmarshal([]byte(jsonData), &data)
-
-// Clean and format
-name := arr.Get(data, "user.profile.name", "").(string)
-cleanName := str.Title(str.Replace("_", " ", name, true))
-
-email := arr.Get(data, "user.profile.email", "").(string)
-cleanEmail := str.Lower(str.Trim(email, " "))
-```
-
-### 2. URL Generation
-
-```go
-func GenerateAPIUrl(baseURL string, resource string, id int, params map[string]interface{}) string {
-    // Build path
-    path := str.Kebab(resource)
-    if id > 0 {
-        path = fmt.Sprintf("%s/%d", path, id)
-    }
-    
-    // Add query parameters
-    if len(params) > 0 {
-        queryParts := make([]string, 0)
-        for key, value := range params {
-            cleanKey := str.Slug(key, "_", "en", nil)
-            queryParts = append(queryParts, fmt.Sprintf("%s=%v", cleanKey, value))
-        }
-        if len(queryParts) > 0 {
-            path = fmt.Sprintf("%s?%s", path, str.Join(queryParts, "&"))
-        }
-    }
-    
-    return str.Finish(str.Trim(baseURL, " "), "/") + path
-}
-```
-
-### 3. Text Processing
-
-```go
-func ProcessArticleContent(content string) map[string]interface{} {
-    // Clean content
-    cleanContent := str.Squish(content)
-    
-    // Generate excerpt
-    excerpt := str.Words(cleanContent, 50, "...")
-    
-    // Count words and characters
-    wordCount := str.WordCount(cleanContent)
-    charCount := str.Length(cleanContent)
-    
-    // Generate slug
-    firstLine := str.Before(cleanContent, "\n")
-    if firstLine == "" {
-        firstLine = str.Limit(cleanContent, 100, "", false)
-    }
-    slug := str.Slug(firstLine, "-", "en", nil)
-    
-    return map[string]interface{}{
-        "content":    cleanContent,
-        "excerpt":    excerpt,
-        "word_count": wordCount,
-        "char_count": charCount,
-        "slug":       slug,
-        "reading_time": int(math.Ceil(float64(wordCount) / 200)), // 200 words per minute
-    }
-}
-```
-
----
-
-## Common Pitfalls & Solutions
-
-### 1. Type Assertions
-
-```go
-// ❌ Bad - can panic
-value := data["key"].(string)
-
-// ✅ Good - safe type assertion
-value, ok := data["key"].(string)
-if !ok {
-    value = "" // default value
-}
-
-// ✅ Good - use Get with default
-value := arr.Get(data, "key", "").(string)
-```
-
-### 2. Nil Checks
-
-```go
-// ❌ Bad - doesn't handle nil
-result := arr.Get(data, "nested.key", "default").(string)
-
-// ✅ Good - handle potential nil
-result := arr.Get(data, "nested.key", nil)
-if result != nil {
-    strResult := result.(string)
-    // use strResult
-}
-```
-
-### 3. Performance with Large Arrays
-
-```go
-// ❌ Bad - multiple passes through array
-filtered := arr.Filter(data, condition)
-mapped := arr.Map(filtered, transform)
-sorted := arr.Sort(mapped, comparator)
-
-// ✅ Good - single pass when possible
-processed := arr.Map(data, func(item interface{}) interface{} {
-    if condition(item) {
-        return transform(item)
-    }
-    return nil
-})
-filtered := arr.Filter(processed, func(item interface{}) bool {
-    return item != nil
-})
-```
-
----
-
-## Conclusion
-
-Helper-go provides various utility functions that are very useful for Go development. By using these helpers, you can:
-
-- **Reduce boilerplate code** - No need to write utility functions yourself
-- **Improve readability** - Code is cleaner and more expressive
-- **Save development time** - Focus on business logic
-- **Follow best practices** - Functions already follow Go conventions
-
-For complete documentation and latest updates, please visit:
-- [GoDoc](https://pkg.go.dev/github.com/rulzi/helper-go)
-- [GitHub Repository](https://github.com/rulzi/helper-go)
-
----
-
-**Happy Coding with Go! 🚀**
